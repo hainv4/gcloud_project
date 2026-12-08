@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${WORDPRESS_DB_NAME}
+      MYSQL_USER: ${WORDPRESS_DB_USER}
+      MYSQL_PASSWORD: ${WORDPRESS_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  wordpress:
+    build: .
+    depends_on:
+      - db
+    ports:
+      - "${WP_PORT:-8080}:80"
+    env_file: .env
+    volumes:
+      # Mount the code so edits show up without rebuilding.
+      - ./:/var/www/html
+
+volumes:
+  db_data:
